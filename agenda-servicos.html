@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agenda de Serviços</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f4f5f7;--col:#e9ebef;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#d5d9e0;--ac:#2563eb;
+  --c1:#2563eb;--c2:#d97706;--c3:#7c3aed;--c4:#059669;--c5:#64748b;
+  --ok:#16a34a;--warn:#d97706;--err:#dc2626;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#13161c;--col:#1c2029;--card:#262b36;--tx:#e8eaf0;--mut:#98a2b3;--bd:#363c4a;--ac:#5b8def;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13161c;--col:#1c2029;--card:#262b36;--tx:#e8eaf0;--mut:#98a2b3;--bd:#363c4a;--ac:#5b8def;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* Tela de Login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.login-box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:26px 24px;width:100%;max-width:360px;box-shadow:0 12px 32px rgba(0,0,0,.12);display:grid;gap:14px}
+.login-box h2{margin:0;font-size:20px;text-align:center}
+.login-box p{margin:0;color:var(--mut);font-size:13px;text-align:center}
+.login-box label{display:grid;gap:4px;font-size:12.5px;color:var(--mut);font-weight:500}
+.login-box input{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;color:var(--tx);font:inherit}
+.login-box input:focus{outline:none;border-color:var(--ac)}
+.login-err{color:var(--err);font-size:12.5px;text-align:center;min-height:16px}
+.hidden{display:none !important}
+
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd);background:var(--card)}
+.title-wrap{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:200px}
+h1{font-size:18px;margin:0}
+.status{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+.status.online{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.status.local{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.user-pill{font-size:12px;color:var(--mut);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.btn{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 11px;cursor:pointer;transition:.12s}
+.btn:hover{border-color:var(--ac)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:500}
+.btn.p:hover{filter:brightness(1.06)}
+.btn.d{color:var(--err)}
+.btn.active{background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:var(--ac);color:var(--ac)}
+
+.nav-wk{display:flex;align-items:center;gap:6px}
+.wk{font-weight:600;min-width:130px;text-align:center;font-size:14px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px}
+.leg{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.leg button{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:4px 10px;cursor:pointer;font-size:12px;color:var(--tx)}
+.leg button.off{opacity:.42}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c)}
+
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;min-width:210px}
+.search:focus{outline:none;border-color:var(--ac)}
+
+.board{display:flex;gap:10px;padding:0 16px 24px;overflow-x:auto;align-items:flex-start}
+.col{background:var(--col);border-radius:10px;min-width:210px;flex:1 0 210px;padding:8px;min-height:calc(100vh - 150px);border:2px solid transparent;transition:border-color .12s}
+.col.over{border:2px dashed var(--ac);background:color-mix(in srgb,var(--ac) 6%,var(--col))}
+.col.today{
+  border-color:var(--ac);
+  background:color-mix(in srgb,var(--ac) 7%,var(--col));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 25%,transparent);
+}
+.col.today .ch b{color:var(--ac)}
+.badge-hoje{
+  display:inline-block;
+  margin-left:6px;
+  padding:1px 6px;
+  border-radius:99px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.3px;
+  background:var(--ac);
+  color:#fff;
+  vertical-align:middle;
+}
+.ch{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 10px}
+.ch small{color:var(--mut);font-size:12px}
+
+.card{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:grab;position:relative;transition:box-shadow .12s,transform .12s}
+.card:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.card.drag{opacity:.35;transform:scale(.98)}
+.card.done{opacity:.58}
+.card.done .e,.card.done .t{text-decoration:line-through}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.card .t{font-weight:600;font-size:12.5px;color:var(--c)}
+.card .chk{margin:0;cursor:pointer;accent-color:var(--ac);width:15px;height:15px;flex:0 0 auto}
+.card .e{margin-top:3px;font-weight:600;font-size:13.5px}
+.card .n{color:var(--mut);font-size:12px;margin-top:3px;word-break:break-word}
+.badge-os{display:inline-block;background:color-mix(in srgb,var(--tx) 8%,transparent);padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-top:4px;color:var(--tx)}
+
+.add{width:100%;border:1px dashed var(--bd);background:none;border-radius:8px;padding:7px;color:var(--mut);cursor:pointer;font-size:13px}
+.add:hover{border-color:var(--ac);color:var(--ac)}
+
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.mod.on{display:flex}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);max-height:90vh;overflow-y:auto}
+.box label{display:grid;gap:4px;font-size:12.5px;color:var(--mut);font-weight:500}
+.box input,.box select,.box textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;color:var(--tx)}
+.box input:focus,.box select:focus,.box textarea:focus{outline:none;border-color:var(--ac)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.row .sp{flex:1}
+
+/* Modal de Configurações (Tipos de Serviço) */
+.tipo-list{display:grid;gap:6px;margin:4px 0}
+.tipo-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+.tipo-item input[type="color"]{width:32px;height:30px;padding:2px;border-radius:6px;cursor:pointer;background:var(--card);flex:0 0 auto}
+.tipo-item input[type="text"]{flex:1;min-width:0;padding:6px 8px}
+.tipo-add-row{display:flex;gap:8px;align-items:center;padding-top:6px;border-top:1px solid var(--bd)}
+.tipo-add-row input[type="color"]{width:36px;height:36px;padding:2px;border-radius:6px;cursor:pointer;background:var(--card);flex:0 0 auto}
+.tipo-add-row input[type="text"]{flex:1;min-width:0}
+.hint{font-size:12px;color:var(--mut);margin:0}
+</style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div class="login-wrap" id="loginView">
+  <form class="login-box" id="loginForm">
+    <h2>Agenda de Serviços</h2>
+    <p>Entre com seu e-mail e senha para acessar</p>
+    <label>E-mail
+      <input type="email" id="loginEmail" required autocomplete="username" placeholder="seu@email.com">
+    </label>
+    <label>Senha
+      <input type="password" id="loginPass" required autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn p" type="submit" id="loginBtn" style="padding:10px">Entrar</button>
+  </form>
+</div>
+
+<!-- APLICAÇÃO PRINCIPAL -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="title-wrap">
+      <h1>Agenda de Serviços</h1>
+      <span class="status local" id="syncStatus">Conectando...</span>
+    </div>
+    <div class="nav-wk">
+      <button class="btn" id="prev" title="Semana anterior">‹</button>
+      <span class="wk" id="wk"></span>
+      <button class="btn" id="next" title="Próxima semana">›</button>
+      <button class="btn" id="hoje">Hoje</button>
+    </div>
+    <span class="user-pill" id="userEmail"></span>
+    <button class="btn" id="cfgBtn" title="Configurar tipos de serviço">Configurações</button>
+    <button class="btn" id="themeBtn" title="Alternar tema">Tema</button>
+    <button class="btn d" id="logoutBtn" title="Sair da conta">Sair</button>
+    <button class="btn p" id="novo">+ Novo serviço</button>
+  </header>
+
+  <div class="toolbar">
+    <div class="leg" id="leg"></div>
+    <div class="filters">
+      <input class="search" id="busca" type="search" placeholder="Buscar empresa ou OS...">
+      <button class="btn" id="toggleDone">Ocultar concluídos</button>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+</div>
+
+<!-- MODAL DE SERVIÇO -->
+<div class="mod" id="mod">
+  <form class="box" id="f">
+    <b id="mt" style="font-size:16px">Serviço</b>
+    <label>Tipo<select id="ty"></select></label>
+    <label>Empresa<input id="em" required placeholder="Nome da empresa"></label>
+    <div class="grid2">
+      <label>OS (ordem de serviço)<input id="os" placeholder="Nº da OS"></label>
+      <label>Horário (opcional)<input id="hr" type="time"></label>
+    </div>
+    <label>Dia<select id="dy"></select></label>
+    <label>Observação<textarea id="ob" rows="2" placeholder="Detalhes adicionais, contato, equipamento..."></textarea></label>
+    <label style="display:flex;gap:8px;align-items:center;cursor:pointer">
+      <input type="checkbox" id="ok"> Concluído
+    </label>
+    <div class="row">
+      <button type="button" class="btn d" id="del">Excluir</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="can">Cancelar</button>
+      <button class="btn p" type="submit">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<!-- MODAL DE CONFIGURAÇÕES (TIPOS DE SERVIÇO) -->
+<div class="mod" id="cfgMod">
+  <div class="box">
+    <b style="font-size:16px">Configurações — Tipos de Serviço</b>
+    <p class="hint">Adicione, renomeie, mude a cor ou remova tipos. As alterações valem em tempo real para todos os usuários.</p>
+    <div class="tipo-list" id="tipoList"></div>
+    <form class="tipo-add-row" id="tipoAddForm">
+      <input type="color" id="novoTipoCor" value="#0ea5e9" title="Cor do tipo">
+      <input type="text" id="novoTipoNome" required placeholder="Novo tipo de serviço...">
+      <button class="btn p" type="submit">Adicionar</button>
+    </form>
+    <div class="row">
+      <button type="button" class="btn" id="cfgClose">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+/* =========================================================
+   1. CONFIGURAÇÃO DO FIREBASE (agendamento-b6569)
+   ========================================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBlERSRii07aQSOoZmQce82XaP4p0LTIMY",
+  authDomain: "agendamento-b6569.firebaseapp.com",
+  projectId: "agendamento-b6569",
+  storageBucket: "agendamento-b6569.firebasestorage.app",
+  messagingSenderId: "382816305467",
+  appId: "1:382816305467:web:fd7e61a72ecffb9fe6b71e"
+};
+const COLLECTION_NAME = "agenda_servicos";
+const TIPOS_COLLECTION = "agenda_tipos";
+
+/* =========================================================
+   2. CONSTANTES E ESTADO
+   ========================================================= */
+const DEFAULT_TIPOS = [
+  { id: "0", nome: "Instalação de sistema", cor: "#2563eb", ordem: 0 },
+  { id: "1", nome: "Instalação de REP", cor: "#d97706", ordem: 1 },
+  { id: "2", nome: "Reinstalação de sistema", cor: "#7c3aed", ordem: 2 },
+  { id: "3", nome: "Treinamento", cor: "#059669", ordem: 3 },
+  { id: "4", nome: "Outro", cor: "#64748b", ordem: 4 }
+];
+const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const THEME_KEY = "agenda-servicos-theme";
+
+let tipos = [...DEFAULT_TIPOS];
+let items = [];
+let ini = monday(new Date());
+let edit = null;
+let dragId = null;
+let filtroTipo = null;
+let ocultarConcluidos = false;
+let buscaTexto = "";
+let db = null;
+let auth = null;
+let fsMod = null;
+let authMod = null;
+let unsubSnap = null;
+let unsubTipos = null;
+let focarHoje = true;
+
+const $ = id => document.getElementById(id);
+
+/* =========================================================
+   3. TEMA CLARO / ESCURO
+   ========================================================= */
+function aplicarTema(t) {
+  if (t) document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+  $("themeBtn").textContent = t === "dark" ? "Modo Claro" : (t === "light" ? "Modo Escuro" : "Tema");
+}
+aplicarTema(localStorage.getItem(THEME_KEY));
+$("themeBtn").onclick = () => {
+  const atual = document.documentElement.getAttribute("data-theme");
+  const prox = atual === "dark" ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, prox);
+  aplicarTema(prox);
+};
+
+/* =========================================================
+   4. UTILITÁRIOS DE DATA, TEXTO E TIPOS
+   ========================================================= */
+function monday(d) {
+  d = new Date(d);
+  d.setHours(12, 0, 0, 0);
+  const w = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - w);
+  return d;
+}
+function addD(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function iso(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function fmt(d) { return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function hhmm(d) { const n = d || new Date(); return String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); }
+function solic(i) {
+  const t = Number(i.criado || i.id);
+  if (!t || t < 1e12) return "";
+  const d = new Date(t);
+  return (iso(d) === iso(new Date()) ? "" : fmt(d) + " ") + hhmm(d);
+}
+function cols() {
+  const c = [{ k: null, t: "A agendar", s: "" }];
+  for (let i = 0; i < 6; i++) {
+    const d = addD(ini, i);
+    c.push({ k: iso(d), t: DIAS[i], s: fmt(d) });
+  }
+  return c;
+}
+function ordenarServicos(a, b) {
+  const ha = a.hora || "99:99";
+  const hb = b.hora || "99:99";
+  if (ha !== hb) return ha.localeCompare(hb);
+  return Number(a.criado || a.id || 0) - Number(b.criado || b.id || 0);
+}
+function getTipo(tipoVal) {
+  const key = String(tipoVal ?? "");
+  return tipos.find(t => String(t.id) === key) || tipos[0] || DEFAULT_TIPOS[4];
+}
+function atualizarSelectTipos() {
+  const sel = $("ty");
+  const prev = sel.value;
+  sel.innerHTML = tipos.map(t => `<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join("");
+  if (prev && tipos.some(t => String(t.id) === String(prev))) sel.value = prev;
+}
+
+/* =========================================================
+   5. FIREBASE AUTH + FIRESTORE
+   ========================================================= */
+async function initFirebase() {
+  try {
+    const [{ initializeApp }, firestore, authentication] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
+    ]);
+    const app = initializeApp(FIREBASE_CONFIG);
+    db = firestore.getFirestore(app);
+    auth = authentication.getAuth(app);
+    fsMod = firestore;
+    authMod = authentication;
+
+    authMod.onAuthStateChanged(auth, (user) => {
+      if (user) {
+        $("loginView").classList.add("hidden");
+        $("appView").classList.remove("hidden");
+        $("userEmail").textContent = user.email || "";
+        $("userEmail").title = user.email || "";
+        focarHoje = true;
+        startListeners();
+      } else {
+        if (unsubSnap) { unsubSnap(); unsubSnap = null; }
+        if (unsubTipos) { unsubTipos(); unsubTipos = null; }
+        items = [];
+        $("appView").classList.add("hidden");
+        $("loginView").classList.remove("hidden");
+        $("loginErr").textContent = "";
+      }
+    });
+  } catch (err) {
+    console.error("Falha ao carregar Firebase:", err);
+    $("loginErr").textContent = "Erro ao conectar ao Firebase.";
+  }
+}
+
+function startListeners() {
+  if (unsubSnap) unsubSnap();
+  if (unsubTipos) unsubTipos();
+  const statusEl = $("syncStatus");
+  statusEl.textContent = "Conectando...";
+  statusEl.className = "status local";
+
+  unsubTipos = fsMod.onSnapshot(fsMod.collection(db, TIPOS_COLLECTION), async (snap) => {
+    if (snap.empty) {
+      for (const t of DEFAULT_TIPOS) {
+        await fsMod.setDoc(fsMod.doc(db, TIPOS_COLLECTION, t.id), {
+          nome: t.nome,
+          cor: t.cor,
+          ordem: t.ordem
+        });
+      }
+      return;
+    }
+    tipos = snap.docs
+      .map(d => ({ ...d.data(), id: d.id }))
+      .sort((a, b) => Number(a.ordem ?? 999) - Number(b.ordem ?? 999));
+    if (filtroTipo !== null && !tipos.some(t => String(t.id) === String(filtroTipo))) {
+      filtroTipo = null;
+    }
+    atualizarSelectTipos();
+    render();
+    if ($("cfgMod").classList.contains("on")) renderConfigTipos();
+  }, (err) => {
+    console.error("Erro ao carregar tipos:", err);
+  });
+
+  unsubSnap = fsMod.onSnapshot(fsMod.collection(db, COLLECTION_NAME), (snap) => {
+    items = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    statusEl.textContent = "Firebase Online";
+    statusEl.className = "status online";
+    render();
+  }, (err) => {
+    console.error("Erro no Firestore:", err);
+    statusEl.textContent = "Sem permissão / Erro";
+    statusEl.className = "status local";
+  });
+}
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim();
+  const pass = $("loginPass").value;
+  const btn = $("loginBtn");
+  $("loginErr").textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Entrando...";
+  try {
+    await authMod.signInWithEmailAndPassword(auth, email, pass);
+    $("loginPass").value = "";
+  } catch (err) {
+    console.error("Erro de login:", err);
+    if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+      $("loginErr").textContent = "E-mail ou senha incorretos.";
+    } else if (err.code === "auth/too-many-requests") {
+      $("loginErr").textContent = "Muitas tentativas. Aguarde um pouco.";
+    } else {
+      $("loginErr").textContent = "Não foi possível entrar. Verifique sua conexão.";
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Entrar";
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  if (auth && authMod) await authMod.signOut(auth);
+};
+
+async function persistCreate(data) {
+  await fsMod.addDoc(fsMod.collection(db, COLLECTION_NAME), {
+    ...data,
+    criado: Date.now(),
+    autor: auth?.currentUser?.email || ""
+  });
+}
+async function persistUpdate(id, patch) {
+  await fsMod.updateDoc(fsMod.doc(db, COLLECTION_NAME, String(id)), patch);
+}
+async function persistDelete(id) {
+  await fsMod.deleteDoc(fsMod.doc(db, COLLECTION_NAME, String(id)));
+}
+
+/* =========================================================
+   6. RENDERIZAÇÃO
+   ========================================================= */
+function renderLegenda() {
+  const leg = $("leg");
+  leg.innerHTML = tipos.map(t => {
+    const off = filtroTipo !== null && String(filtroTipo) !== String(t.id) ? "off" : "";
+    return `<button type="button" class="${off}" data-id="${esc(t.id)}"><i style="--c:${esc(t.cor)}"></i>${esc(t.nome)}</button>`;
+  }).join("");
+  leg.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id;
+      filtroTipo = String(filtroTipo) === String(id) ? null : id;
+      render();
+    };
+  });
+}
+
+function passaFiltros(i) {
+  if (filtroTipo !== null && String(i.tipo) !== String(filtroTipo)) return false;
+  if (ocultarConcluidos && i.ok) return false;
+  if (buscaTexto) {
+    const q = buscaTexto.toLowerCase();
+    const alvo = `${i.emp || ""} ${i.os || ""} ${i.obs || ""}`.toLowerCase();
+    if (!alvo.includes(q)) return false;
+  }
+  return true;
+}
+
+function render() {
+  $("wk").textContent = fmt(ini) + " – " + fmt(addD(ini, 5));
+  renderLegenda();
+
+  const hoje = iso(new Date());
+  const board = $("board");
+  board.innerHTML = "";
+
+  cols().forEach(c => {
+    const el = document.createElement("div");
+    el.className = "col" + (c.k === hoje ? " today" : "");
+
+    const list = items
+      .filter(i => (i.data || null) === c.k && passaFiltros(i))
+      .sort(ordenarServicos);
+
+    const sub = c.s ? `${c.s} · ${list.length}` : `${list.length}`;
+    const badgeHoje = c.k === hoje ? `<span class="badge-hoje">HOJE</span>` : "";
+    el.innerHTML = `<div class="ch"><b>${c.t}${badgeHoje}</b><small>${sub}</small></div>`;
+
+    list.forEach(i => {
+      const tipoInfo = getTipo(i.tipo);
+      const cd = document.createElement("div");
+      cd.className = "card" + (i.ok ? " done" : "");
+      cd.draggable = true;
+      cd.style.setProperty("--c", tipoInfo.cor);
+
+      const sol = solic(i);
+      cd.innerHTML = `
+        <div class="card-top">
+          <div class="t">${i.hora ? esc(i.hora) + " · " : ""}${esc(tipoInfo.nome)}</div>
+          <input type="checkbox" class="chk" ${i.ok ? "checked" : ""} title="Marcar como concluído">
+        </div>
+        <div class="e">${esc(i.emp)}</div>
+        ${i.os ? `<span class="badge-os">OS ${esc(i.os)}</span>` : ""}
+        ${sol ? `<div class="n">Solicitado às ${sol}</div>` : ""}
+        ${i.obs ? `<div class="n">${esc(i.obs)}</div>` : ""}
+      `;
+
+      cd.querySelector(".chk").onclick = async e => {
+        e.stopPropagation();
+        await persistUpdate(i.id, { ok: e.target.checked });
+      };
+
+      cd.ondragstart = e => {
+        dragId = String(i.id);
+        cd.classList.add("drag");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", dragId);
+      };
+      cd.ondragend = () => {
+        cd.classList.remove("drag");
+        dragId = null;
+      };
+      cd.onclick = () => openModal(i);
+      el.appendChild(cd);
+    });
+
+    const ad = document.createElement("button");
+    ad.className = "add";
+    ad.textContent = "+ adicionar";
+    ad.onclick = () => openModal(null, c.k);
+    el.appendChild(ad);
+
+    el.ondragover = e => {
+      e.preventDefault();
+      el.classList.add("over");
+    };
+    el.ondragleave = e => {
+      if (!el.contains(e.relatedTarget)) el.classList.remove("over");
+    };
+    el.ondrop = async e => {
+      e.preventDefault();
+      el.classList.remove("over");
+      const id = dragId || e.dataTransfer.getData("text/plain");
+      const it = items.find(x => String(x.id) === String(id));
+      if (it && (it.data || null) !== c.k) {
+        await persistUpdate(it.id, { data: c.k });
+      }
+    };
+
+    board.appendChild(el);
+  });
+
+  if (focarHoje) {
+    const colHoje = board.querySelector(".col.today");
+    if (colHoje) {
+      focarHoje = false;
+      requestAnimationFrame(() => {
+        colHoje.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      });
+    }
+  }
+}
+
+/* =========================================================
+   7. CONFIGURAÇÃO DE TIPOS DE SERVIÇO
+   ========================================================= */
+function renderConfigTipos() {
+  const listEl = $("tipoList");
+  listEl.innerHTML = "";
+  tipos.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "tipo-item";
+    row.innerHTML = `
+      <input type="color" value="${esc(t.cor)}" title="Alterar cor">
+      <input type="text" value="${esc(t.nome)}" placeholder="Nome do tipo">
+      <button type="button" class="btn p" style="padding:5px 9px">Salvar</button>
+      <button type="button" class="btn d" style="padding:5px 9px" title="Excluir tipo">✕</button>
+    `;
+    const colorIn = row.querySelector('input[type="color"]');
+    const nameIn = row.querySelector('input[type="text"]');
+    const saveBtn = row.querySelector('.btn.p');
+    const delBtn = row.querySelector('.btn.d');
+
+    saveBtn.onclick = async () => {
+      const novoNome = nameIn.value.trim();
+      if (!novoNome) return;
+      await fsMod.updateDoc(fsMod.doc(db, TIPOS_COLLECTION, String(t.id)), {
+        nome: novoNome,
+        cor: colorIn.value
+      });
+    };
+    delBtn.onclick = async () => {
+      if (tipos.length <= 1) {
+        alert("Mantenha pelo menos 1 tipo de serviço cadastrado.");
+        return;
+      }
+      if (!confirm(`Excluir o tipo "${t.nome}"?`)) return;
+      await fsMod.deleteDoc(fsMod.doc(db, TIPOS_COLLECTION, String(t.id)));
+    };
+    listEl.appendChild(row);
+  });
+}
+
+$("cfgBtn").onclick = () => {
+  renderConfigTipos();
+  $("cfgMod").classList.add("on");
+};
+$("cfgClose").onclick = () => $("cfgMod").classList.remove("on");
+$("cfgMod").onclick = e => { if (e.target.id === "cfgMod") $("cfgMod").classList.remove("on"); };
+
+$("tipoAddForm").onsubmit = async e => {
+  e.preventDefault();
+  const nome = $("novoTipoNome").value.trim();
+  const cor = $("novoTipoCor").value;
+  if (!nome) return;
+  const maxOrdem = tipos.reduce((m, t) => Math.max(m, Number(t.ordem || 0)), -1);
+  await fsMod.addDoc(fsMod.collection(db, TIPOS_COLLECTION), {
+    nome,
+    cor,
+    ordem: maxOrdem + 1
+  });
+  $("novoTipoNome").value = "";
+};
+
+/* =========================================================
+   8. MODAL DE SERVIÇO E EVENTOS
+   ========================================================= */
+atualizarSelectTipos();
+
+function openModal(it, dia) {
+  edit = it;
+  atualizarSelectTipos();
+  $("dy").innerHTML = '<option value="">A agendar (sem data)</option>' +
+    cols().slice(1).map(c => `<option value="${c.k}">${c.t} ${c.s}</option>`).join("");
+  if (it && it.data && !cols().some(c => c.k === it.data)) {
+    $("dy").innerHTML += `<option value="${it.data}">${it.data.split("-").reverse().join("/")}</option>`;
+  }
+  $("mt").textContent = it ? "Editar serviço" : "Novo serviço";
+  $("ty").value = it ? String(it.tipo) : String(tipos[0]?.id ?? "0");
+  $("em").value = it ? it.emp : "";
+  $("os").value = it ? (it.os || "") : "";
+  $("dy").value = it ? (it.data || "") : (dia || "");
+  $("hr").value = it ? (it.hora || "") : "";
+  $("ob").value = it ? (it.obs || "") : "";
+  $("ok").checked = it ? !!it.ok : false;
+  $("del").style.display = it ? "" : "none";
+  $("mod").classList.add("on");
+  setTimeout(() => $("em").focus(), 40);
+}
+function closeModal() { $("mod").classList.remove("on"); }
+
+$("can").onclick = closeModal;
+$("mod").onclick = e => { if (e.target.id === "mod") closeModal(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if ($("mod").classList.contains("on")) closeModal();
+    if ($("cfgMod").classList.contains("on")) $("cfgMod").classList.remove("on");
+  }
+});
+
+$("del").onclick = async () => {
+  if (!edit) return;
+  if (!confirm(`Excluir o serviço de "${edit.emp}"?`)) return;
+  await persistDelete(edit.id);
+  closeModal();
+};
+
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const payload = {
+    tipo: $("ty").value,
+    emp: $("em").value.trim(),
+    os: $("os").value.trim(),
+    data: $("dy").value || null,
+    hora: $("hr").value,
+    obs: $("ob").value.trim(),
+    ok: $("ok").checked
+  };
+  if (edit) await persistUpdate(edit.id, payload);
+  else await persistCreate(payload);
+  closeModal();
+};
+
+$("prev").onclick = () => { ini = addD(ini, -7); render(); };
+$("next").onclick = () => { ini = addD(ini, 7); render(); };
+$("hoje").onclick = () => { ini = monday(new Date()); focarHoje = true; render(); };
+$("novo").onclick = () => openModal(null);
+
+$("busca").oninput = e => { buscaTexto = e.target.value.trim(); render(); };
+$("toggleDone").onclick = () => {
+  ocultarConcluidos = !ocultarConcluidos;
+  $("toggleDone").classList.toggle("active", ocultarConcluidos);
+  $("toggleDone").textContent = ocultarConcluidos ? "Mostrar concluídos" : "Ocultar concluídos";
+  render();
+};
+
+initFirebase();
+</script>
+</body>
+</html>
