@@ -94,28 +94,43 @@ button,select,input,textarea{font:inherit;color:var(--tx)}
 .card.drag{opacity:.35;transform:scale(.98)}
 .card.done{opacity:.58}
 .card.done .e,.card.done .t{text-decoration:line-through}
+.card.reag{
+  background:color-mix(in srgb,var(--warn) 10%,var(--card));
+  border-color:color-mix(in srgb,var(--warn) 55%,var(--bd));
+  border-left:4px solid var(--warn);
+}
 .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
 .card .t{font-weight:600;font-size:12.5px;color:var(--c)}
 .card .chk{margin:0;cursor:pointer;accent-color:var(--ac);width:15px;height:15px;flex:0 0 auto}
 .card .e{margin-top:3px;font-weight:600;font-size:13.5px}
 .card .n{color:var(--mut);font-size:12px;margin-top:3px;word-break:break-word}
-.badge-os{display:inline-block;background:color-mix(in srgb,var(--tx) 8%,transparent);padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-top:4px;color:var(--tx)}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.badge-os{display:inline-block;background:color-mix(in srgb,var(--tx) 8%,transparent);padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;color:var(--tx)}
+.badge-reag{display:inline-block;background:var(--warn);color:#fff;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.3px}
 
 .add{width:100%;border:1px dashed var(--bd);background:none;border-radius:8px;padding:7px;color:var(--mut);cursor:pointer;font-size:13px}
 .add:hover{border-color:var(--ac);color:var(--ac)}
 
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .mod.on{display:flex}
-.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);max-height:90vh;overflow-y:auto}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;width:100%;max-width:440px;display:grid;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);max-height:90vh;overflow-y:auto}
 .box label{display:grid;gap:4px;font-size:12.5px;color:var(--mut);font-weight:500}
 .box input,.box select,.box textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;color:var(--tx)}
 .box input:focus,.box select:focus,.box textarea:focus{outline:none;border-color:var(--ac)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
 .row .sp{flex:1}
+.form-err{color:var(--err);font-size:12.5px;font-weight:500;background:color-mix(in srgb,var(--err) 10%,transparent);border:1px solid color-mix(in srgb,var(--err) 35%,transparent);border-radius:8px;padding:8px 10px;display:none}
+.form-err.on{display:block}
 
-/* Modal de Configurações (Tipos de Serviço) */
-.tipo-list{display:grid;gap:6px;margin:4px 0}
+/* Modal de Configurações */
+.cfg-sec{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--bd)}
+.cfg-sec:first-of-type{border-top:none;padding-top:0}
+.cfg-sec h3{margin:0;font-size:13.5px;color:var(--tx)}
+.dias-grid{display:flex;flex-wrap:wrap;gap:6px}
+.dia-chk{display:inline-flex !important;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);cursor:pointer;font-size:13px !important;color:var(--tx) !important;user-select:none}
+.dia-chk input{margin:0;accent-color:var(--ac);cursor:pointer}
+.tipo-list{display:grid;gap:6px;margin:2px 0}
 .tipo-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
 .tipo-item input[type="color"]{width:32px;height:30px;padding:2px;border-radius:6px;cursor:pointer;background:var(--card);flex:0 0 auto}
 .tipo-item input[type="text"]{flex:1;min-width:0;padding:6px 8px}
@@ -157,7 +172,7 @@ button,select,input,textarea{font:inherit;color:var(--tx)}
       <button class="btn" id="hoje">Hoje</button>
     </div>
     <span class="user-pill" id="userEmail"></span>
-    <button class="btn" id="cfgBtn" title="Configurar tipos de serviço">Configurações</button>
+    <button class="btn" id="cfgBtn" title="Configurações do sistema">Configurações</button>
     <button class="btn" id="themeBtn" title="Alternar tema">Tema</button>
     <button class="btn d" id="logoutBtn" title="Sair da conta">Sair</button>
     <button class="btn p" id="novo">+ Novo serviço</button>
@@ -178,6 +193,7 @@ button,select,input,textarea{font:inherit;color:var(--tx)}
 <div class="mod" id="mod">
   <form class="box" id="f">
     <b id="mt" style="font-size:16px">Serviço</b>
+    <div class="form-err" id="formErr"></div>
     <label>Tipo<select id="ty"></select></label>
     <label>Empresa<input id="em" required placeholder="Nome da empresa"></label>
     <div class="grid2">
@@ -186,9 +202,14 @@ button,select,input,textarea{font:inherit;color:var(--tx)}
     </div>
     <label>Dia<select id="dy"></select></label>
     <label>Observação<textarea id="ob" rows="2" placeholder="Detalhes adicionais, contato, equipamento..."></textarea></label>
-    <label style="display:flex;gap:8px;align-items:center;cursor:pointer">
-      <input type="checkbox" id="ok"> Concluído
-    </label>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+      <label style="display:flex;gap:8px;align-items:center;cursor:pointer">
+        <input type="checkbox" id="ok"> Concluído
+      </label>
+      <label style="display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--warn)">
+        <input type="checkbox" id="reag" style="accent-color:var(--warn)"> Reagendado (topo)
+      </label>
+    </div>
     <div class="row">
       <button type="button" class="btn d" id="del">Excluir</button>
       <span class="sp"></span>
@@ -198,17 +219,28 @@ button,select,input,textarea{font:inherit;color:var(--tx)}
   </form>
 </div>
 
-<!-- MODAL DE CONFIGURAÇÕES (TIPOS DE SERVIÇO) -->
+<!-- MODAL DE CONFIGURAÇÕES -->
 <div class="mod" id="cfgMod">
   <div class="box">
-    <b style="font-size:16px">Configurações — Tipos de Serviço</b>
-    <p class="hint">Adicione, renomeie, mude a cor ou remova tipos. As alterações valem em tempo real para todos os usuários.</p>
-    <div class="tipo-list" id="tipoList"></div>
-    <form class="tipo-add-row" id="tipoAddForm">
-      <input type="color" id="novoTipoCor" value="#0ea5e9" title="Cor do tipo">
-      <input type="text" id="novoTipoNome" required placeholder="Novo tipo de serviço...">
-      <button class="btn p" type="submit">Adicionar</button>
-    </form>
+    <b style="font-size:16px">Configurações</b>
+
+    <div class="cfg-sec">
+      <h3>Dias de atendimento</h3>
+      <p class="hint">Escolha quais dias da semana aparecem como colunas no quadro. Serviços de dias ocultos não são apagados.</p>
+      <div class="dias-grid" id="diasGrid"></div>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>Tipos de Serviço</h3>
+      <p class="hint">Adicione, renomeie, mude a cor ou remova tipos. As alterações valem em tempo real para todos os usuários.</p>
+      <div class="tipo-list" id="tipoList"></div>
+      <form class="tipo-add-row" id="tipoAddForm">
+        <input type="color" id="novoTipoCor" value="#0ea5e9" title="Cor do tipo">
+        <input type="text" id="novoTipoNome" required placeholder="Novo tipo de serviço...">
+        <button class="btn p" type="submit">Adicionar</button>
+      </form>
+    </div>
+
     <div class="row">
       <button type="button" class="btn" id="cfgClose">Fechar</button>
     </div>
@@ -229,6 +261,8 @@ const FIREBASE_CONFIG = {
 };
 const COLLECTION_NAME = "agenda_servicos";
 const TIPOS_COLLECTION = "agenda_tipos";
+const CONFIG_COLLECTION = "agenda_config";
+const CONFIG_DOC = "geral";
 
 /* =========================================================
    2. CONSTANTES E ESTADO
@@ -240,10 +274,20 @@ const DEFAULT_TIPOS = [
   { id: "3", nome: "Treinamento", cor: "#059669", ordem: 3 },
   { id: "4", nome: "Outro", cor: "#64748b", ordem: 4 }
 ];
-const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const DIAS_SEMANA = [
+  { offset: 0, label: "Seg" },
+  { offset: 1, label: "Ter" },
+  { offset: 2, label: "Qua" },
+  { offset: 3, label: "Qui" },
+  { offset: 4, label: "Sex" },
+  { offset: 5, label: "Sáb" },
+  { offset: 6, label: "Dom" }
+];
+const DEFAULT_DIAS_ATIVOS = [0, 1, 2, 3, 4, 5]; // Seg a Sáb
 const THEME_KEY = "agenda-servicos-theme";
 
 let tipos = [...DEFAULT_TIPOS];
+let diasAtivos = [...DEFAULT_DIAS_ATIVOS];
 let items = [];
 let ini = monday(new Date());
 let edit = null;
@@ -257,6 +301,7 @@ let fsMod = null;
 let authMod = null;
 let unsubSnap = null;
 let unsubTipos = null;
+let unsubConfig = null;
 let focarHoje = true;
 
 const $ = id => document.getElementById(id);
@@ -278,7 +323,7 @@ $("themeBtn").onclick = () => {
 };
 
 /* =========================================================
-   4. UTILITÁRIOS DE DATA, TEXTO E TIPOS
+   4. UTILITÁRIOS DE DATA, TEXTO, TIPOS E CONFLITO
    ========================================================= */
 function monday(d) {
   d = new Date(d);
@@ -302,17 +347,34 @@ function solic(i) {
 }
 function cols() {
   const c = [{ k: null, t: "A agendar", s: "" }];
-  for (let i = 0; i < 6; i++) {
-    const d = addD(ini, i);
-    c.push({ k: iso(d), t: DIAS[i], s: fmt(d) });
-  }
+  const ativosOrdenados = [...diasAtivos].sort((a, b) => a - b);
+  ativosOrdenados.forEach(offset => {
+    const info = DIAS_SEMANA.find(d => d.offset === offset);
+    if (!info) return;
+    const d = addD(ini, offset);
+    c.push({ k: iso(d), t: info.label, s: fmt(d) });
+  });
   return c;
 }
 function ordenarServicos(a, b) {
+  // 1. Reagendados sempre no topo da coluna
+  const ra = a.reagendado ? 1 : 0;
+  const rb = b.reagendado ? 1 : 0;
+  if (ra !== rb) return rb - ra;
+  // 2. Ordenação por horário (sem horário vai para o final do grupo)
   const ha = a.hora || "99:99";
   const hb = b.hora || "99:99";
   if (ha !== hb) return ha.localeCompare(hb);
+  // 3. Desempate por ordem de criação
   return Number(a.criado || a.id || 0) - Number(b.criado || b.id || 0);
+}
+function buscarConflitoHorario(data, hora, ignorarId) {
+  if (!data || !hora) return null;
+  return items.find(x =>
+    String(x.id) !== String(ignorarId || "") &&
+    (x.data || null) === data &&
+    (x.hora || "") === hora
+  ) || null;
 }
 function getTipo(tipoVal) {
   const key = String(tipoVal ?? "");
@@ -352,6 +414,7 @@ async function initFirebase() {
       } else {
         if (unsubSnap) { unsubSnap(); unsubSnap = null; }
         if (unsubTipos) { unsubTipos(); unsubTipos = null; }
+        if (unsubConfig) { unsubConfig(); unsubConfig = null; }
         items = [];
         $("appView").classList.add("hidden");
         $("loginView").classList.remove("hidden");
@@ -367,9 +430,24 @@ async function initFirebase() {
 function startListeners() {
   if (unsubSnap) unsubSnap();
   if (unsubTipos) unsubTipos();
+  if (unsubConfig) unsubConfig();
+
   const statusEl = $("syncStatus");
   statusEl.textContent = "Conectando...";
   statusEl.className = "status local";
+
+  unsubConfig = fsMod.onSnapshot(fsMod.doc(db, CONFIG_COLLECTION, CONFIG_DOC), (snap) => {
+    if (snap.exists()) {
+      const data = snap.data();
+      if (Array.isArray(data.diasAtivos) && data.diasAtivos.length > 0) {
+        diasAtivos = data.diasAtivos.map(Number).filter(n => n >= 0 && n <= 6);
+      }
+    }
+    render();
+    if ($("cfgMod").classList.contains("on")) renderConfigDias();
+  }, (err) => {
+    console.error("Erro ao carregar configurações:", err);
+  });
 
   unsubTipos = fsMod.onSnapshot(fsMod.collection(db, TIPOS_COLLECTION), async (snap) => {
     if (snap.empty) {
@@ -481,7 +559,10 @@ function passaFiltros(i) {
 }
 
 function render() {
-  $("wk").textContent = fmt(ini) + " – " + fmt(addD(ini, 5));
+  const ativosOrdenados = [...diasAtivos].sort((a, b) => a - b);
+  const primeiroDia = ativosOrdenados.length ? ativosOrdenados[0] : 0;
+  const ultimoDia = ativosOrdenados.length ? ativosOrdenados[ativosOrdenados.length - 1] : 5;
+  $("wk").textContent = fmt(addD(ini, primeiroDia)) + " – " + fmt(addD(ini, ultimoDia));
   renderLegenda();
 
   const hoje = iso(new Date());
@@ -503,18 +584,22 @@ function render() {
     list.forEach(i => {
       const tipoInfo = getTipo(i.tipo);
       const cd = document.createElement("div");
-      cd.className = "card" + (i.ok ? " done" : "");
+      cd.className = "card" + (i.ok ? " done" : "") + (i.reagendado ? " reag" : "");
       cd.draggable = true;
       cd.style.setProperty("--c", tipoInfo.cor);
 
       const sol = solic(i);
+      const badges = [];
+      if (i.reagendado) badges.push(`<span class="badge-reag">REAGENDADO</span>`);
+      if (i.os) badges.push(`<span class="badge-os">OS ${esc(i.os)}</span>`);
+
       cd.innerHTML = `
         <div class="card-top">
           <div class="t">${i.hora ? esc(i.hora) + " · " : ""}${esc(tipoInfo.nome)}</div>
           <input type="checkbox" class="chk" ${i.ok ? "checked" : ""} title="Marcar como concluído">
         </div>
         <div class="e">${esc(i.emp)}</div>
-        ${i.os ? `<span class="badge-os">OS ${esc(i.os)}</span>` : ""}
+        ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
         ${sol ? `<div class="n">Solicitado às ${sol}</div>` : ""}
         ${i.obs ? `<div class="n">${esc(i.obs)}</div>` : ""}
       `;
@@ -556,9 +641,55 @@ function render() {
       el.classList.remove("over");
       const id = dragId || e.dataTransfer.getData("text/plain");
       const it = items.find(x => String(x.id) === String(id));
-      if (it && (it.data || null) !== c.k) {
-        await persistUpdate(it.id, { data: c.k });
+      if (!it || (it.data || null) === c.k) return;
+
+      const patch = { data: c.k };
+
+      // 1. Retornou para a coluna original: restaura horário inicial e remove destaque
+      if (it.reagendado && it.dataOriginal !== undefined && (it.dataOriginal || null) === c.k) {
+        const horaRestaurar = it.horaOriginal || "";
+        const conflitoOrig = buscarConflitoHorario(c.k, horaRestaurar, it.id);
+        if (conflitoOrig) {
+          const osTxt = conflitoOrig.os ? ` (OS ${conflitoOrig.os})` : "";
+          const voltarSemHora = confirm(
+            `Atenção!\n\nO horário original (${horaRestaurar}) agora está ocupado por "${conflitoOrig.emp}"${osTxt}.\n\nDeseja voltar para o dia original SEM HORÁRIO e sem destaque?`
+          );
+          if (!voltarSemHora) return;
+          patch.hora = "";
+        } else {
+          patch.hora = horaRestaurar;
+        }
+        patch.reagendado = false;
+        patch.reagendadoEm = null;
+        await persistUpdate(it.id, patch);
+        return;
       }
+
+      // 2. Arrastou para "A agendar": remove destaque de reagendamento
+      if (c.k === null) {
+        patch.reagendado = false;
+        patch.reagendadoEm = null;
+        await persistUpdate(it.id, patch);
+        return;
+      }
+
+      // 3. Arrastou para outro dia (reagendamento): salva origem na 1ª vez e destaca no topo
+      if (!it.reagendado) {
+        patch.dataOriginal = it.data || null;
+        patch.horaOriginal = it.hora || "";
+      }
+      const conflito = buscarConflitoHorario(c.k, it.hora, it.id);
+      if (conflito) {
+        const osTxt = conflito.os ? ` (OS ${conflito.os})` : "";
+        const moverSemHora = confirm(
+          `Conflito de horário!\n\nJá existe um serviço às ${it.hora} com "${conflito.emp}"${osTxt} neste dia.\n\nDeseja mover para o topo deste dia SEM HORÁRIO para definir depois?`
+        );
+        if (!moverSemHora) return;
+        patch.hora = "";
+      }
+      patch.reagendado = true;
+      patch.reagendadoEm = Date.now();
+      await persistUpdate(it.id, patch);
     };
 
     board.appendChild(el);
@@ -576,8 +707,38 @@ function render() {
 }
 
 /* =========================================================
-   7. CONFIGURAÇÃO DE TIPOS DE SERVIÇO
+   7. CONFIGURAÇÕES (DIAS DE ATENDIMENTO + TIPOS DE SERVIÇO)
    ========================================================= */
+function renderConfigDias() {
+  const grid = $("diasGrid");
+  grid.innerHTML = "";
+  DIAS_SEMANA.forEach(d => {
+    const lbl = document.createElement("label");
+    lbl.className = "dia-chk";
+    const checked = diasAtivos.includes(d.offset);
+    lbl.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""}> ${d.label}`;
+    const inp = lbl.querySelector("input");
+    inp.onchange = async () => {
+      let novo = [...diasAtivos];
+      if (inp.checked) {
+        if (!novo.includes(d.offset)) novo.push(d.offset);
+      } else {
+        if (novo.length <= 1) {
+          inp.checked = true;
+          alert("Mantenha pelo menos 1 dia de atendimento ativo.");
+          return;
+        }
+        novo = novo.filter(x => x !== d.offset);
+      }
+      novo.sort((a, b) => a - b);
+      diasAtivos = novo;
+      await fsMod.setDoc(fsMod.doc(db, CONFIG_COLLECTION, CONFIG_DOC), { diasAtivos: novo }, { merge: true });
+      render();
+    };
+    grid.appendChild(lbl);
+  });
+}
+
 function renderConfigTipos() {
   const listEl = $("tipoList");
   listEl.innerHTML = "";
@@ -616,6 +777,7 @@ function renderConfigTipos() {
 }
 
 $("cfgBtn").onclick = () => {
+  renderConfigDias();
   renderConfigTipos();
   $("cfgMod").classList.add("on");
 };
@@ -641,8 +803,15 @@ $("tipoAddForm").onsubmit = async e => {
    ========================================================= */
 atualizarSelectTipos();
 
+function setFormErr(msg) {
+  const el = $("formErr");
+  el.textContent = msg || "";
+  el.classList.toggle("on", !!msg);
+}
+
 function openModal(it, dia) {
   edit = it;
+  setFormErr("");
   atualizarSelectTipos();
   $("dy").innerHTML = '<option value="">A agendar (sem data)</option>' +
     cols().slice(1).map(c => `<option value="${c.k}">${c.t} ${c.s}</option>`).join("");
@@ -657,11 +826,15 @@ function openModal(it, dia) {
   $("hr").value = it ? (it.hora || "") : "";
   $("ob").value = it ? (it.obs || "") : "";
   $("ok").checked = it ? !!it.ok : false;
+  $("reag").checked = it ? !!it.reagendado : false;
   $("del").style.display = it ? "" : "none";
   $("mod").classList.add("on");
   setTimeout(() => $("em").focus(), 40);
 }
-function closeModal() { $("mod").classList.remove("on"); }
+function closeModal() {
+  setFormErr("");
+  $("mod").classList.remove("on");
+}
 
 $("can").onclick = closeModal;
 $("mod").onclick = e => { if (e.target.id === "mod") closeModal(); };
@@ -672,6 +845,9 @@ document.addEventListener("keydown", e => {
   }
 });
 
+$("hr").oninput = () => setFormErr("");
+$("dy").onchange = () => setFormErr("");
+
 $("del").onclick = async () => {
   if (!edit) return;
   if (!confirm(`Excluir o serviço de "${edit.emp}"?`)) return;
@@ -681,15 +857,35 @@ $("del").onclick = async () => {
 
 $("f").onsubmit = async e => {
   e.preventDefault();
+  setFormErr("");
+  const data = $("dy").value || null;
+  const hora = $("hr").value;
+
+  const conflito = buscarConflitoHorario(data, hora, edit ? edit.id : null);
+  if (conflito) {
+    const osTxt = conflito.os ? ` (OS ${conflito.os})` : "";
+    setFormErr(`Horário indisponível: já existe agendamento às ${hora} com "${conflito.emp}"${osTxt}.`);
+    $("hr").focus();
+    return;
+  }
+
+  const reagChecked = $("reag").checked;
   const payload = {
     tipo: $("ty").value,
     emp: $("em").value.trim(),
     os: $("os").value.trim(),
-    data: $("dy").value || null,
-    hora: $("hr").value,
+    data,
+    hora,
     obs: $("ob").value.trim(),
-    ok: $("ok").checked
+    ok: $("ok").checked,
+    reagendado: reagChecked
   };
+  if (!reagChecked) {
+    payload.dataOriginal = data;
+    payload.horaOriginal = hora;
+    payload.reagendadoEm = null;
+  }
+
   if (edit) await persistUpdate(edit.id, payload);
   else await persistCreate(payload);
   closeModal();
